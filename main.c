@@ -9,14 +9,14 @@ int main()
     for (int i = 0; i < k; i++) {
         array[i] = i + 1;
     }  */
-    int count = sizeof(array)/4; // int 4 байта
+    int count = sizeof(array)/4; // int is 4 bytes
     printf("capacity = %d\n", count);
 
     double begin = period();
     tTree* root = Create(count, array);
     double end = period();
     printf("\nTime for adding %d elements: %.6f\n", count, end - begin);
-    printf("\n\nИсходный массив: ");
+    printf("\n\nSource array: ");
     begin = period();
     /* PrintLeaves(root); */
     end = period();
@@ -39,16 +39,16 @@ int main()
     /* printf("\nPrintLeaves,again\n\n");
     PrintLeaves(root); */
     printf("\nTime for sorting %d elements: %f\n", count, end - begin);
-    printf("\nИсходный массив: ");
+    printf("\nSource array: ");
 
     for (int i = 0; i < count; i++) {
     printf("%d ", array[i]);
     }
-    printf("\nОтсортированыый массив: ");
+    printf("\nSorted array: ");
     for (int i = 0; i < count; i++) {
     printf("%d ", sortarray[i]);
     }
-    printf("\nНаибольший элемент: ");
+    printf("\nLargest element: ");
     printf("\nsortarray[0] = %d\n", sortarray[0]); 
 
     return 0;

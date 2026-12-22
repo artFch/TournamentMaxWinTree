@@ -1,19 +1,19 @@
 #include "tournamentMaxWin.h"
 
-tTree* Create(int count, int* array) // создаем дерево, вызов рекурсивной функции
+tTree* Create(int count, int* array) // build the tree by calling the recursive function
 {
-    int tree_depth = Ceil(count); // глубина дерева, которое получится
+    int tree_depth = Ceil(count); // depth of the resulting tree
     printf("tree_depth = %d\n", tree_depth);
-    tTree* root = InitNode(0); // создали корень
-    int i = 0; // присвоили уровню 0
+    tTree* root = InitNode(0); // create the root
+    int i = 0; // start at level 0
     if (count == 0) {
         return root;
     }
-    InitDFS(root, tree_depth, array, &i, count); // входим в рекурсию, строим дерево и заполняем его
+    InitDFS(root, tree_depth, array, &i, count); // recurse: build the tree and fill it
     return root;
 }
 
-tTree* InitNode(int depth) // инициализирует лист
+tTree* InitNode(int depth) // initialise a node
 {
     tTree* node = malloc(sizeof(tTree));
     node->left = NULL;
@@ -23,26 +23,26 @@ tTree* InitNode(int depth) // инициализирует лист
     return node;
 }
 
-void InitDFS(tTree* node, int tree_depth, int* array, int* i, int count) // рекурсивное создание узлов и их заполнение весами из массива участников
+void InitDFS(tTree* node, int tree_depth, int* array, int* i, int count) // recursively create nodes and fill them with the participants' values
 {
-    if (tree_depth != node->depth) { // пока не достигли листьев
+    if (tree_depth != node->depth) { // until we reach the leaves
         node->left = InitNode(node->depth + 1);
         node->right = InitNode(node->depth + 1);
-        InitDFS(node->left, tree_depth, array, i, count); // рекурсия левого
-        if (*i == count) { // если значения закончились ,а листья нет
+        InitDFS(node->left, tree_depth, array, i, count); // recurse left
+        if (*i == count) { // values ran out but leaves remain
             node->key = node->left->key;
             free(node->right);
             node->right = NULL;
             return; 
         }
-        InitDFS(node->right, tree_depth, array, i, count); // рекурсия правого
+        InitDFS(node->right, tree_depth, array, i, count); // recurse right
         if (node->left->key > node->right->key) {
             node->key = node->left->key;
         } else {
             node->key = node->right->key;
         }
     }
-    if (*i < count) { // заполняем лист
+    if (*i < count) { // fill the leaf
         if (tree_depth == node->depth) {
             node->key = array[*i];
             *i = *i + 1;
@@ -50,7 +50,7 @@ void InitDFS(tTree* node, int tree_depth, int* array, int* i, int count) // ре
     }
 }
 
-void DeleteRoundWinner(tTree* node, tTree* parent) // удаление текущего победителя и определение нового
+void DeleteRoundWinner(tTree* node, tTree* parent) // remove the current winner and determine the new one
 {
     if (node->left != NULL && node->key == node->left->key) {
         node->key = -2147483648;
@@ -62,18 +62,18 @@ void DeleteRoundWinner(tTree* node, tTree* parent) // удаление теку�
         DeleteRoundWinner(node->right, node);
     }
 
-    if (node->left == NULL && node->right == NULL) { // дошли до нужного листа
+    if (node->left == NULL && node->right == NULL) { // reached the target leaf
         node->key = -2147483648;
-        if (parent->left != NULL && parent->left->key == -2147483648) { // удаляем его если он слева от родителя
+        if (parent->left != NULL && parent->left->key == -2147483648) { // remove it if it is the parent's left child
             free(parent->left);
             parent->left = NULL;
-        } else if (parent->right != NULL && parent->right->key == -2147483648) { // удаляем его если он справа от родителя
+        } else if (parent->right != NULL && parent->right->key == -2147483648) { // remove it if it is the parent's right child
             free(parent->right);
             parent->right = NULL;
         }
         return;
     }
-    /* В зависимости от ситуации определяется новый победитель */
+    /* Pick the new winner depending on the situation */
     if (node->right == NULL) {
         node->key = node->left->key;
         return;
@@ -89,19 +89,19 @@ void DeleteRoundWinner(tTree* node, tTree* parent) // удаление теку�
     }
 }
 
-int Ceil(int n) // возвращает глубину дерева
+int Ceil(int n) // returns the tree depth
 {
     return ceil(log2f(n));
 }
 
-double period() // для проверки времени работы алгоритма
+double period() // used to time the algorithm
 {
     struct timeval t;
     gettimeofday(&t, NULL);
     return (double)t.tv_sec + (double)t.tv_usec * 1E-6;
 }
 
-void PrintLeaves(tTree* node) // рекурсивно в глубину обходим дерево и печатаем значения в листьях
+void PrintLeaves(tTree* node) // depth-first traversal that prints the leaf values
 {
     if (node->left == NULL && node->right == NULL) {
         printf("%d ", node->key);
